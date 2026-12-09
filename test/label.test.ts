@@ -12,11 +12,24 @@ test("clean strips control characters and collapses whitespace", () => {
   assert.equal(clean("a\x1b]0;evil\x07b\t\n c\x9b"), "a ]0;evil b c");
 });
 
-test("shorten counts code points, not UTF-16 units", () => {
+test("shorten counts visible characters, not UTF-16 units", () => {
   assert.equal(shorten("🟩🟩🟩🟩", 4), "🟩🟩🟩🟩");
   assert.equal(shorten("🟩🟩🟩🟩🟩", 4), "🟩🟩🟩…");
   assert.equal(shorten("환불 금액 반올림", 5), "환불 금…");
 });
+
+for (const [name, grapheme] of [
+  ["flag", "🇰🇷"],
+  ["family emoji", "👨‍👩‍👧‍👦"],
+  ["skin tone", "👍🏽"],
+  ["combining accent", "e\u0301"],
+  ["decomposed Hangul", "\u1100\u1161"],
+]) {
+  test(`shorten keeps a ${name} intact`, () => {
+    assert.equal(shorten(`ab${grapheme}cd`, 4), `ab${grapheme}…`);
+    assert.equal(shorten(`ab${grapheme}c`, 4), `ab${grapheme}c`);
+  });
+}
 
 test("labelFrom takes the first non-empty line", () => {
   assert.equal(labelFrom("\n\n  fix the refund rounding \nstack trace..."), "fix the refund rounding");
