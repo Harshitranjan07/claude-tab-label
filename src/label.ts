@@ -68,6 +68,6 @@ export function labelFrom(prompt: string, minChars = DEFAULT_MIN_CHARS): string 
       .map(clean)
       .find((l) => l.length > 0 && !isSkippedLine(l)) ?? "";
   if (!first || first.startsWith("/")) return null;
-  if (Array.from(first).length < minChars) return null;
+  if (graphemeCount(first) < minChars) return null;
   return first;
 }

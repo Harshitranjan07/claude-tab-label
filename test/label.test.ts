@@ -49,6 +49,14 @@ test("labelFrom honours a custom minimum", () => {
   assert.equal(labelFrom("버그 고쳐", 6), null);
 });
 
+test("labelFrom counts visible characters toward the minimum", () => {
+  // macOS can deliver Hangul decomposed (NFD): 계속해 is 3 characters but 8 code points.
+  assert.equal(labelFrom("계속해".normalize("NFD")), null);
+  assert.equal(labelFrom("👍🏽👍🏽👍🏽"), null);
+  assert.equal(labelFrom("🇰🇷🇰🇷🇰🇷"), null);
+  assert.equal(labelFrom("환불 금액 반올림".normalize("NFD")), "환불 금액 반올림".normalize("NFD"));
+});
+
 test("labelFrom skips bare code fences and paste placeholders", () => {
   assert.equal(labelFrom("```ts\nfix the refund rounding\n```"), "fix the refund rounding");
   assert.equal(labelFrom("```\nexplain this stack trace\n```"), "explain this stack trace");
